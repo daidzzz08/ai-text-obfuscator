@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Text Obfuscator - Vercel Style</title>
+    <title>Text Obfuscator - Bypass AI | Crafted by Tí lò xo</title>
     <!-- Sử dụng Tailwind CSS qua CDN cho thiết kế Apple/Vercel Vibe -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
@@ -34,6 +34,7 @@
         body {
             background-color: #fafafa;
             -webkit-font-smoothing: antialiased;
+            position: relative;
         }
         /* Custom scrollbar cho textarea */
         textarea::-webkit-scrollbar {
@@ -46,22 +47,33 @@
             background-color: #eaeaea;
             border-radius: 4px;
         }
+        /* Gradient text cho tên tác giả */
+        .author-gradient {
+            background: linear-gradient(to right, #111, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body class="min-h-screen text-vercel-black flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8">
 
-    <div class="w-full max-w-5xl space-y-8">
+    <!-- Canvas Background Hiệu ứng Digital Snow -->
+    <canvas id="digitalSnow" class="fixed inset-0 z-0 pointer-events-none opacity-60"></canvas>
+
+    <!-- Z-10 để đè lên trên Canvas -->
+    <div class="w-full max-w-5xl space-y-8 z-10 relative">
         <!-- Header -->
         <div class="text-center space-y-2">
             <h1 class="text-3xl font-semibold tracking-tight">Text Obfuscator</h1>
-            <p class="text-vercel-accents text-sm">Chèn Zero-Width Characters ngẫu nhiên để thay đổi cấu trúc Token của văn bản.</p>
+            <p class="text-vercel-accents text-sm">Công cụ chèn Zero-Width Characters thay đổi cấu trúc Token của văn bản.</p>
         </div>
 
         <!-- Main Workspace -->
-        <div class="bg-white border border-vercel-border rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row">
+        <div class="bg-white/80 backdrop-blur-md border border-vercel-border rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row">
             
             <!-- Left: Input -->
-            <div class="flex-1 border-b md:border-b-0 md:border-r border-vercel-border p-6 flex flex-col space-y-4 bg-white">
+            <div class="flex-1 border-b md:border-b-0 md:border-r border-vercel-border p-6 flex flex-col space-y-4 bg-white/50">
                 <div class="flex justify-between items-center">
                     <label for="inputText" class="text-sm font-medium">Văn bản gốc</label>
                     <span id="inputStats" class="text-xs text-vercel-accents font-mono">0 chars</span>
@@ -72,7 +84,7 @@
             </div>
 
             <!-- Right: Output & Controls -->
-            <div class="flex-1 p-6 flex flex-col space-y-6 bg-vercel-gray">
+            <div class="flex-1 p-6 flex flex-col space-y-6 bg-vercel-gray/50">
                 
                 <!-- Controls -->
                 <div class="space-y-4">
@@ -87,7 +99,7 @@
                     </div>
 
                     <button onclick="processText()" 
-                        class="w-full flex items-center justify-center space-x-2 bg-black text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-black outline-none">
+                        class="w-full flex items-center justify-center space-x-2 bg-black text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-black outline-none shadow-md">
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
                         <span>Thực thi (Obfuscate)</span>
                     </button>
@@ -101,7 +113,7 @@
                     </div>
                     <div class="relative flex-1">
                         <textarea id="outputText" readonly
-                            class="w-full h-full min-h-[160px] resize-none outline-none text-sm leading-relaxed bg-white border border-vercel-border rounded-lg p-3 cursor-text focus:border-gray-400 transition-colors" 
+                            class="w-full h-full min-h-[160px] resize-none outline-none text-sm leading-relaxed bg-white/80 border border-vercel-border rounded-lg p-3 cursor-text focus:border-gray-400 transition-colors" 
                             placeholder="Văn bản sau khi xử lý sẽ hiển thị ở đây..."></textarea>
                         
                         <!-- Copy Button -->
@@ -115,12 +127,17 @@
             </div>
         </div>
 
-        <!-- Footer Info -->
-        <div class="text-center">
+        <!-- Footer Info & Copyright -->
+        <div class="text-center flex flex-col items-center space-y-3 pt-4 border-t border-vercel-border/50">
             <p class="text-xs text-vercel-accents">
-                <i data-lucide="info" class="w-3 h-3 inline pb-0.5"></i>
-                Sử dụng các ký tự: <code class="font-mono bg-gray-100 px-1 rounded">\u200B</code>, <code class="font-mono bg-gray-100 px-1 rounded">\u200C</code>, <code class="font-mono bg-gray-100 px-1 rounded">\u200D</code>. Không làm thay đổi hiển thị.
+                <i data-lucide="shield-alert" class="w-3 h-3 inline pb-0.5"></i>
+                Chỉ sử dụng cho mục đích thử nghiệm hệ thống (Red Teaming / Paraphrasing).
             </p>
+            <div class="inline-flex items-center space-x-2 bg-white border border-vercel-border px-4 py-1.5 rounded-full shadow-sm">
+                <span class="text-xs text-vercel-accents">Crafted by</span>
+                <span class="text-sm author-gradient tracking-wide">Nguyễn Phát Đại (Tí lò xo)</span>
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-yellow-500 fill-yellow-500"></i>
+            </div>
         </div>
     </div>
 
@@ -128,7 +145,9 @@
         // Initialize Icons
         lucide.createIcons();
 
-        // DOM Elements
+        // ==========================================
+        // PHẦN 1: LOGIC OBFUSCATOR VÀ UI
+        // ==========================================
         const inputEl = document.getElementById('inputText');
         const outputEl = document.getElementById('outputText');
         const intensityEl = document.getElementById('intensity');
@@ -137,14 +156,8 @@
         const intensityVal = document.getElementById('intensityVal');
         const copyBtn = document.getElementById('copyBtn');
 
-        // Mảng các Zero-Width Characters
-        // \u200B: Zero-width space
-        // \u200C: Zero-width non-joiner
-        // \u200D: Zero-width joiner
-        // \uFEFF: Zero Width No-Break Space
         const ZERO_WIDTH_CHARS = ['\u200B', '\u200C', '\u200D', '\uFEFF'];
 
-        // Cập nhật thống kê Input realtime
         inputEl.addEventListener('input', () => {
             inputStats.textContent = `${inputEl.value.length} chars`;
             if (inputEl.value.length === 0) {
@@ -154,102 +167,140 @@
             }
         });
 
-        // Cập nhật label cho thanh trượt Mức độ
-        const intensityLabels = ['Rất thấp', 'Thấp', 'Vừa', 'Cao', 'Cực cao (Dễ bị lỗi hiển thị ở một số app)'];
+        const intensityLabels = ['Rất thấp', 'Thấp', 'Vừa', 'Cao', 'Cực cao (Rủi ro UI)'];
         intensityEl.addEventListener('input', (e) => {
             intensityVal.textContent = intensityLabels[e.target.value - 1];
         });
 
-        /**
-         * Core Logic: Xử lý văn bản
-         */
         function processText() {
             try {
                 const text = inputEl.value;
                 if (!text) return;
-
                 const intensity = parseInt(intensityEl.value);
-                
-                // Thuật toán: Tách chuỗi thành mảng ký tự
                 let chars = text.split('');
                 const originalLength = chars.length;
                 
-                // Tính toán số lượng ký tự cần chèn dựa trên độ dài và mức độ
-                // Mức 1: ~2% số ký tự hiện có
-                // Mức 5: ~10% số ký tự hiện có
                 const injectionRatio = intensity * 0.02; 
                 const numInsertions = Math.floor(originalLength * injectionRatio);
 
-                // Chèn ngẫu nhiên
                 for (let i = 0; i < numInsertions; i++) {
-                    // Chọn vị trí ngẫu nhiên (tránh chèn vào vị trí đầu tiên để an toàn)
                     const randomIndex = Math.floor(Math.random() * chars.length) + 1;
-                    
-                    // Chọn ngẫu nhiên 1 trong các ký tự Zero-width
                     const randomChar = ZERO_WIDTH_CHARS[Math.floor(Math.random() * ZERO_WIDTH_CHARS.length)];
-                    
-                    // Chèn vào mảng
                     chars.splice(randomIndex, 0, randomChar);
                 }
 
-                // Gộp lại thành chuỗi mới
                 const processedText = chars.join('');
                 outputEl.value = processedText;
-
-                // Cập nhật UI
                 outputStats.textContent = `${processedText.length} chars (+${processedText.length - originalLength} ẩn)`;
                 copyBtn.classList.remove('hidden');
 
             } catch (error) {
-                console.error("[Text Obfuscator Error]:", error);
-                alert("Đã xảy ra lỗi trong quá trình xử lý văn bản.");
+                console.error("[Obfuscator Logic Error]:", error);
             }
         }
 
-        /**
-         * Copy to clipboard (Đã fix lỗi môi trường Iframe)
-         */
         function copyToClipboard() {
             const textToCopy = outputEl.value;
             if (!textToCopy) return;
 
             try {
-                // Focus và chọn toàn bộ text
                 outputEl.select();
-                outputEl.setSelectionRange(0, 99999); // Đảm bảo hoạt động tốt trên thiết bị di động
-                
-                // Ép dùng execCommand để bypass hạn chế của Iframe
+                outputEl.setSelectionRange(0, 99999);
                 const successful = document.execCommand('copy');
                 
-                if (successful) {
-                    showCopySuccess();
-                } else {
-                    console.error('Trình duyệt từ chối lệnh copy.');
-                }
-                
-                // Bỏ bôi đen văn bản sau khi copy xong để UI gọn gàng
+                if (successful) showCopySuccess();
                 window.getSelection().removeAllRanges();
             } catch (err) {
-                console.error('Lỗi Exception khi copy:', err);
+                console.error('Fallback Copy Error:', err);
             }
         }
 
         function showCopySuccess() {
             const icon = document.getElementById('copyIcon');
-            const originalIcon = icon.getAttribute('data-lucide');
-            
-            // Đổi icon sang check
             icon.setAttribute('data-lucide', 'check');
             icon.classList.add('text-green-500');
             lucide.createIcons();
 
-            // Trả lại icon cũ sau 2 giây
             setTimeout(() => {
                 icon.setAttribute('data-lucide', 'copy');
                 icon.classList.remove('text-green-500');
                 lucide.createIcons();
             }, 2000);
         }
+
+        // ==========================================
+        // PHẦN 2: HIỆU ỨNG DIGITAL SNOW (CANVAS)
+        // ==========================================
+        const canvas = document.getElementById('digitalSnow');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+        
+        // Cập nhật kích thước canvas theo cửa sổ
+        function setCanvasSize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        setCanvasSize();
+        window.addEventListener('resize', setCanvasSize);
+
+        // Lớp hạt tuyết (dữ liệu)
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5; // Kích thước hạt từ 0.5px - 2.5px
+                this.speedY = Math.random() * 1 + 0.2; // Tốc độ rơi
+                this.speedX = Math.random() * 0.5 - 0.25; // Trôi nhẹ sang trái/phải
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+
+                // Nếu rơi quá màn hình thì reset lên trên cùng
+                if (this.y > canvas.height) {
+                    this.y = 0 - this.size;
+                    this.x = Math.random() * canvas.width;
+                }
+                // Nếu dạt qua hai bên thì cho xuất hiện bên kia
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(180, 180, 180, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Khởi tạo hệ thống hạt
+        function initParticles() {
+            particlesArray = [];
+            const numberOfParticles = Math.floor((canvas.width * canvas.height) / 9000); // Mật độ vừa phải
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        // Vòng lặp Animation
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // Kích hoạt
+        initParticles();
+        animate();
+        
+        // Reset lại số lượng hạt khi resize màn hình để không bị thưa/dày quá
+        window.addEventListener('resize', () => {
+            initParticles();
+        });
     </script>
 </body>
 </html>
